@@ -1519,8 +1519,12 @@ function AddButton({ icon, label, primary, onPress, accessibilityLabel }) {
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel || label}
     >
-      <Ionicons name={icon} size={15} color={primary ? colors.onDark : colors.primary} />
-      <Text style={[styles.addBtnText, primary && styles.addBtnTextPrimary]} numberOfLines={1}>
+      <Ionicons name={icon} size={14} color={primary ? colors.onDark : colors.primary} />
+      <Text
+        style={[styles.addBtnText, primary && styles.addBtnTextPrimary]}
+        numberOfLines={1}
+        maxFontSizeMultiplier={1.15}
+      >
         {label}
       </Text>
     </TouchableOpacity>
@@ -1671,19 +1675,23 @@ const styles = StyleSheet.create({
   // and only carry a count and an action, so the default opened a band of
   // empty background between the field and the first row.
   countHead: { marginTop: spacing.sm },
-  addActions: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
+  // The pair shares one line with the count, so both may tighten rather than
+  // push "Add student" off the right edge on a narrow phone or large font.
+  addActions: { flexDirection: "row", alignItems: "center", gap: spacing.xs + 2, flexShrink: 1, minWidth: 0 },
   addBtn: {
     flexDirection: "row",
     alignItems: "center",
-    gap: spacing.xs + 2,
-    height: 36,
-    paddingHorizontal: spacing.md - 2,
+    gap: spacing.xs,
+    height: 34,
+    paddingHorizontal: spacing.sm + 2,
+    flexShrink: 1,
+    minWidth: 0,
     borderRadius: radius.pill,
     borderWidth: 1,
   },
   addBtnPrimary: { backgroundColor: colors.primary, borderColor: colors.primary },
   addBtnSecondary: { backgroundColor: colors.primarySoft, borderColor: colors.border },
-  addBtnText: { fontFamily: fonts.semibold, fontSize: 13, lineHeight: 18, color: colors.primary },
+  addBtnText: { fontFamily: fonts.semibold, fontSize: 12.5, lineHeight: 17, color: colors.primary, flexShrink: 1 },
   addBtnTextPrimary: { color: colors.onDark },
 
   centered: { alignItems: "center", justifyContent: "center", paddingVertical: 64, gap: spacing.sm },
