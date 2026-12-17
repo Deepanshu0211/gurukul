@@ -33,6 +33,18 @@ test('unsubmitted classes print in order as yet to submit with dashes',()=>{
  assert.deepEqual(labels,[3,4,5,6,7,8,9,10,11,12]);
  const row=html.split('<tr>').find(r=>r.includes('>Class 7<'));
  assert.ok(row.includes('Yet to submit'));
- assert.equal((row.match(/>—</g)||[]).length,5);
+ assert.equal((row.match(/>-</g)||[]).length,5);
  assert.ok(!row.includes('null'));
+});
+
+test('no-absence message only claims what was submitted',()=>{
+ const pend=c=>({...c,pending:true,takenBy:null,strength:null,present:null,absent:null,elsewhere:null});
+ const base={...data,exceptions:[],byReason:[]};
+ const none=exportsHtml.headcountReportHtml({...base,checkpoints:checkpoints.map(pend)});
+ assert.ok(none.includes('No register has been submitted yet.'));
+ assert.ok(!none.includes('was present at every checkpoint'));
+ const some=exportsHtml.headcountReportHtml({...base,checkpoints:[checkpoints[0],pend(checkpoints[1])]});
+ assert.ok(some.includes('present at every submitted checkpoint'));
+ const all=exportsHtml.headcountReportHtml({...base,checkpoints});
+ assert.ok(all.includes('Every child was present at every checkpoint.'));
 });

@@ -237,9 +237,9 @@ ${runningHeader ? `.report-document { table-layout:auto; }
 </style></head><body>${runningHeader ? `<table class="report-document"><thead><tr><td>${esc(runningHeader)}</td></tr></thead><tfoot><tr><td>Bhaktivedanta Gurukula &amp; International School${generatedBy ? ` | Prepared by ${esc(generatedBy)}` : ""}</td></tr></tfoot><tbody><tr><td>${bodyHtml}</td></tr></tbody></table>` : bodyHtml}</body></html>`;
 
 /** Marks that are not "present", listed in full — the actionable part. */
-function exceptionsTable(rows, { showDay = false } = {}) {
+function exceptionsTable(rows, { showDay = false, emptyText = "Every student was present at every checkpoint." } = {}) {
   if (!rows.length) {
-    return `<div class="none-row">Every student was present at every checkpoint.</div>`;
+    return `<div class="none-row">${emptyText}</div>`;
   }
   return `<table>
     <thead><tr>
@@ -520,6 +520,14 @@ export function headcountReportHtml(
   // to nothing, so the day itself becomes the first column instead.
   const multiDay = days.length > 1;
   const multiActivity = new Set(checkpoints.map(c => c.name)).size > 1;
+  // "Yet to submit" rows carry no marks, so no absences is only good news for
+  // the registers that were actually taken.
+  const submittedCount = checkpoints.filter((c) => !c.pending).length;
+  const nobodyMissing = submittedCount === 0
+    ? "No register has been submitted yet."
+    : submittedCount < checkpoints.length
+      ? "Every child was present at every submitted checkpoint."
+      : "Every child was present at every checkpoint.";
 
   const rows = [...checkpoints]
     .sort((a, b) => String(a.day).localeCompare(String(b.day)) ||
@@ -559,7 +567,9 @@ export function headcountReportHtml(
     )
     .join("");
 
-  const counted = `${totals.present} of ${totals.strength} present`;
+  const counted = submittedCount === 0
+    ? "none submitted yet"
+    : `${totals.present} of ${totals.strength} present`;
 
   return page(
     `${header(
@@ -607,7 +617,7 @@ ${
   </tr></thead>
   <tbody>${reasonRows}</tbody>
 </table>`
-    : `<div class="none-row">Every child was present at every checkpoint.</div>`
+    : `<div class="none-row">${nobodyMissing}</div>`
 }
 
 <div class="report-signatures"><span>MOD / Incharge</span><span>Principal</span></div>
@@ -615,7 +625,7 @@ ${footer(generatedBy)}
 <div class="student-details">
 ${header("Students not present", `${fmtDayNumeric(from)}${multiDay ? ` to ${fmtDayNumeric(to)}` : ""} · ${[...new Set(checkpoints.map(c => c.name))].join(", ")}`)}
 <h2>Not present (${exceptions.length})</h2>
-${exceptionsTable(exceptions, { showDay: multiDay })}
+${exceptionsTable(exceptions, { showDay: multiDay, emptyText: nobodyMissing })}
 ${footer(generatedBy, true)}</div>`,
     `Date: ${fmtDayNumeric(from)}${multiDay ? ` to ${fmtDayNumeric(to)}` : ""} · Activity: ${[...new Set(checkpoints.map(c => c.name))].join(", ")}`,
     generatedBy
